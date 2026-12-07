@@ -11,8 +11,12 @@ export type Reminder = {
   title: string
   /** Key of the picture next to the title (see IMAGES); optional for now */
   image?: keyof typeof IMAGES
+  /** Life area, e.g. Health */
+  area?: string
   /** How often it repeats, as shown on the card */
   repeat: string
+  /** Free text from the Note row */
+  note?: string
   /** When the next reminder comes (YYYY-MM-DD) */
   nextDate: string
   /** When it was marked done (YYYY-MM-DD); undefined = still open */
@@ -77,4 +81,24 @@ export function newId() {
 
 export function formatShortDate(iso: string) {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+/** "May 19", or "Nov 19, 2027" when it isn't this year */
+export function formatDate(iso: string) {
+  const sameYear = iso.slice(0, 4) === String(new Date().getFullYear())
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  })
+}
+
+export function addMonths(iso: string, months: number) {
+  const d = new Date(`${iso}T12:00:00`)
+  const day = d.getDate()
+  d.setDate(1)
+  d.setMonth(d.getMonth() + months)
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  d.setDate(Math.min(day, lastDay))
+  return todayISO(d)
 }

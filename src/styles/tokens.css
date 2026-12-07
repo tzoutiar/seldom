@@ -24,6 +24,7 @@
 
   /* Radius */
   --radius-card: 22px;
+  --radius-sheet: 34px;
 
   /* Fonts */
   --font-serif: 'Piazzolla Variable', 'Piazzolla', Georgia, serif;
@@ -37,6 +38,14 @@
   font-size: 48px;
   line-height: 44px;
   letter-spacing: -0.48px;
+}
+
+.t-title1 {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -0.8px;
 }
 
 .t-title2 {

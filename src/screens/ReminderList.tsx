@@ -4,7 +4,7 @@ import earlierDash from '../assets/icons/earlier-dash.svg'
 import avatar from '../assets/images/avatar.png'
 import { ReminderCard } from '../components/ReminderCard'
 import { BottomBar } from '../components/BottomBar'
-import { todayISO, type Reminder } from '../data/reminders'
+import { formatDate, todayISO, type Reminder } from '../data/reminders'
 import './ReminderList.css'
 
 const TOAST_MS = 4000
@@ -19,11 +19,18 @@ type Props = {
   reminders: Reminder[]
   setReminders: Dispatch<SetStateAction<Reminder[]>>
   onAdd: () => void
+  /** Id of a reminder that was just saved, to confirm it with a toast */
+  justSavedId?: string
 }
 
-export function ReminderList({ reminders, setReminders, onAdd }: Props) {
+type Toast = { kind: 'done' | 'saved'; reminder: Reminder }
+
+export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Props) {
   const [earlierOpen, setEarlierOpen] = useState(true)
-  const [lastDone, setLastDone] = useState<Reminder | null>(null)
+  const [toast, setToast] = useState<Toast | null>(() => {
+    const saved = reminders.find((r) => r.id === justSavedId)
+    return saved ? { kind: 'saved', reminder: saved } : null
+  })
   const toastTimer = useRef<number | undefined>(undefined)
 
   const monthName = TODAY.toLocaleDateString('en-US', { month: 'long' })
@@ -47,23 +54,35 @@ export function ReminderList({ reminders, setReminders, onAdd }: Props) {
     }
   }, [reminders])
 
-  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+  // Hide the toast after a few seconds
+  useEffect(() => {
+    if (!toast) return
+    toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS)
+    return () => window.clearTimeout(toastTimer.current)
+  }, [toast])
 
   function complete(id: string) {
     const target = reminders.find((r) => r.id === id)
     if (!target) return
     setReminders((list) => list.map((r) => (r.id === id ? { ...r, doneAt: todayISO() } : r)))
-    setLastDone(target)
-    window.clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setLastDone(null), TOAST_MS)
+    setToast({ kind: 'done', reminder: target })
   }
 
   function undo() {
-    if (!lastDone) return
-    setReminders((list) => list.map((r) => (r.id === lastDone.id ? lastDone : r)))
-    setLastDone(null)
-    window.clearTimeout(toastTimer.current)
+    if (!toast) return
+    const { kind, reminder } = toast
+    setReminders((list) =>
+      kind === 'done' ? list.map((r) => (r.id === reminder.id ? reminder : r)) : list.filter((r) => r.id !== reminder.id),
+    )
+    setToast(null)
   }
+
+  const toastMessage =
+    toast?.kind === 'saved'
+      ? `Saved for ${formatDate(toast.reminder.nextDate)}`
+      : toast
+        ? `${toast.reminder.title} done`
+        : ''
 
   // Not built yet: month picker, reminder modal, profile, new reminder
   const notYet = () => {}
@@ -122,7 +141,7 @@ export function ReminderList({ reminders, setReminders, onAdd }: Props) {
 
       <BottomBar
         onAdd={onAdd}
-        toast={lastDone ? { message: `${lastDone.title} done`, onUndo: undo } : null}
+        toast={toast ? { message: toastMessage, onUndo: undo } : null}
       />
     </main>
   )
