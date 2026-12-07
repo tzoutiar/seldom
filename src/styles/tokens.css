@@ -1,0 +1,65 @@
+/*
+  Design tokens — copied 1:1 from the Figma variables in the Seldom file.
+  Change a value here and it changes everywhere in the app.
+*/
+:root {
+  /* Colors */
+  --bg-canvas: #efeeec;
+  --bg-surface: #ffffff;
+  --text-primary: #222222;
+  --text-secondary: rgba(0, 0, 0, 0.6);
+  --text-placeholder: rgba(0, 0, 0, 0.4);
+  --border-subtle: rgba(0, 0, 0, 0.1);
+  --accent-done: #6f84ff;
+
+  /* Spacing (4/8 pt scale) */
+  --space-0: 0px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Radius */
+  --radius-card: 22px;
+
+  /* Fonts */
+  --font-serif: 'Piazzolla Variable', 'Piazzolla', Georgia, serif;
+  /* Road UI isn't loaded yet — falls back to the iPhone system font */
+  --font-sans: 'Road UI', -apple-system, 'SF Pro Text', system-ui, sans-serif;
+}
+
+/* Text styles from Figma */
+.t-large-title {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 44px;
+  letter-spacing: -0.48px;
+}
+
+.t-title2 {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: -0.96px;
+}
+
+.t-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.34px;
+}
+
+.t-label {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.24px;
+  text-transform: uppercase;
+}

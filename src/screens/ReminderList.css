@@ -1,0 +1,93 @@
+.list-screen {
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top, 0px), 24px) var(--space-16) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+/* Header: month, progress, avatar */
+.list-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.list-header__month {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.list-header__month h1 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.list-header__progress {
+  padding: var(--space-4) 0;
+  color: var(--text-secondary);
+  text-box: trim-both cap alphabetic;
+}
+
+.list-header__avatar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+}
+
+/* Body */
+.list-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  /* room so the last card can scroll above the + button */
+  padding-bottom: 206px;
+}
+
+.card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.earlier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.earlier__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.earlier__label {
+  color: var(--text-secondary);
+}
+
+.earlier__line {
+  flex: 1;
+  min-width: 0;
+  height: 1px;
+  object-fit: fill;
+}
+
+.earlier__chevron {
+  opacity: 0.4;
+  transition: transform 160ms ease;
+}
+
+.earlier__chevron--closed {
+  transform: rotate(-90deg);
+}
