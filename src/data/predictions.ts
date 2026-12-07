@@ -28,6 +28,12 @@ const RULES: Rule[] = [
   { keywords: ['vet', 'flea', 'worming'], area: 'Pets', months: 12 },
 ]
 
+/** Choices for the Area row */
+export const AREAS = ['Health', 'Home', 'Family', 'Beauty', 'Car', 'Documents', 'Pets', 'Other']
+
+/** Choices for the Repeats row, in months */
+export const REPEAT_CHOICES = [1, 2, 3, 6, 12, 24, 36, 60, 120]
+
 /** Default for anything we can't predict (her rule: once a year) */
 const DEFAULT_MONTHS = 12
 

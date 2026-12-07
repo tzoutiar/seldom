@@ -74,6 +74,8 @@
 }
 
 .row {
+  position: relative;
+  cursor: pointer;
   display: flex;
   align-items: center;
   width: 100%;
@@ -175,4 +177,17 @@
 
 .save-button:active {
   transform: scale(0.98);
+}
+
+/* Native picker stretched invisibly over the whole row */
+.row__picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 17px;
+  -webkit-appearance: none;
+  appearance: none;
 }

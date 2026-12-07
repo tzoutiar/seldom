@@ -15,6 +15,8 @@ export type Reminder = {
   area?: string
   /** How often it repeats, as shown on the card */
   repeat: string
+  /** Same as repeat, in months (for rolling to the next date later) */
+  repeatMonths?: number
   /** Free text from the Note row */
   note?: string
   /** When the next reminder comes (YYYY-MM-DD) */

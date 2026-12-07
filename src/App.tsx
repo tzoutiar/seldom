@@ -3,7 +3,8 @@ import { ReminderList } from './screens/ReminderList'
 import { NewReminder } from './screens/NewReminder'
 import { ReminderPreview } from './screens/ReminderPreview'
 import { newId, useReminders } from './data/reminders'
-import { predict, type Prediction } from './data/predictions'
+import { predict, repeatLabel, type Prediction } from './data/predictions'
+import type { Details } from './screens/ReminderPreview'
 
 type Screen = { name: 'list'; justSavedId?: string } | { name: 'new' } | { name: 'preview'; title: string; prediction: Prediction }
 
@@ -18,7 +19,7 @@ export default function App() {
     setScreen({ name: 'new' })
   }
 
-  function save(title: string, p: Prediction, note: string) {
+  function save(title: string, p: Prediction, d: Details) {
     const id = newId()
     setReminders((list) => [
       ...list,
@@ -26,10 +27,11 @@ export default function App() {
         id,
         title,
         image: p.image,
-        area: p.area,
-        repeat: p.repeat,
-        nextDate: p.nextDate,
-        ...(note ? { note } : {}),
+        area: d.area,
+        repeat: repeatLabel(d.repeatMonths),
+        repeatMonths: d.repeatMonths,
+        nextDate: d.nextDate,
+        ...(d.note ? { note: d.note } : {}),
       },
     ])
     setScreen({ name: 'list', justSavedId: id })
@@ -49,7 +51,7 @@ export default function App() {
           title={screen.title}
           prediction={screen.prediction}
           onClose={toList}
-          onSave={(note) => save(screen.title, screen.prediction, note)}
+          onSave={(details) => save(screen.title, screen.prediction, details)}
         />
       )}
     </>
