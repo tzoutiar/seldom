@@ -2,7 +2,7 @@ import notch from '../assets/icons/ticket-notch.svg'
 import dash from '../assets/icons/ticket-dash.svg'
 import bell from '../assets/icons/bell.svg'
 import checkCircle from '../assets/icons/check-circle.svg'
-import { formatShortDate, type Reminder } from '../data/reminders'
+import { formatShortDate, IMAGES, type Reminder } from '../data/reminders'
 import './ReminderCard.css'
 
 type Props = {
@@ -17,9 +17,11 @@ export function ReminderCard({ reminder, onOpen, onComplete }: Props) {
     <div className="card" role="button" tabIndex={0} onClick={() => onOpen(reminder.id)}>
       <div className="card__upper">
         <div className="card__heading">
-          <span className="card__icon">
-            <img src={reminder.image} alt="" />
-          </span>
+          {reminder.image && (
+            <span className="card__icon">
+              <img src={IMAGES[reminder.image]} alt="" />
+            </span>
+          )}
           <p className="card__title t-title2">{reminder.title}</p>
         </div>
       </div>

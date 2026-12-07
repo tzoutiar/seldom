@@ -1,21 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import chevron from '../assets/icons/chevron-down.svg'
 import earlierDash from '../assets/icons/earlier-dash.svg'
 import avatar from '../assets/images/avatar.png'
 import { ReminderCard } from '../components/ReminderCard'
 import { BottomBar } from '../components/BottomBar'
-import { sampleReminders, TODAY, type Reminder } from '../data/reminders'
+import { todayISO, type Reminder } from '../data/reminders'
 import './ReminderList.css'
 
 const TOAST_MS = 4000
 
+const TODAY = new Date()
+
 function isSameMonth(iso: string, today: Date) {
-  const d = new Date(iso)
-  return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth()
+  return iso.slice(0, 7) === todayISO(today).slice(0, 7)
 }
 
-export function ReminderList() {
-  const [reminders, setReminders] = useState<Reminder[]>(sampleReminders)
+type Props = {
+  reminders: Reminder[]
+  setReminders: Dispatch<SetStateAction<Reminder[]>>
+  onAdd: () => void
+}
+
+export function ReminderList({ reminders, setReminders, onAdd }: Props) {
   const [earlierOpen, setEarlierOpen] = useState(true)
   const [lastDone, setLastDone] = useState<Reminder | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
@@ -29,9 +35,9 @@ export function ReminderList() {
     So "2 of 6 done" means 4 cards are still waiting on the screen.
   */
   const { thisMonth, earlier, doneCount, totalCount } = useMemo(() => {
-    const open = reminders.filter((r) => !r.doneAt)
+    const open = reminders.filter((r) => !r.doneAt).sort((a, b) => a.nextDate.localeCompare(b.nextDate))
     const thisMonth = open.filter((r) => isSameMonth(r.nextDate, TODAY))
-    const earlier = open.filter((r) => new Date(r.nextDate) < TODAY && !isSameMonth(r.nextDate, TODAY))
+    const earlier = open.filter((r) => r.nextDate < todayISO(TODAY) && !isSameMonth(r.nextDate, TODAY))
     const doneThisMonth = reminders.filter((r) => r.doneAt && isSameMonth(r.doneAt, TODAY))
     return {
       thisMonth,
@@ -46,7 +52,7 @@ export function ReminderList() {
   function complete(id: string) {
     const target = reminders.find((r) => r.id === id)
     if (!target) return
-    setReminders((list) => list.map((r) => (r.id === id ? { ...r, doneAt: TODAY.toISOString().slice(0, 10) } : r)))
+    setReminders((list) => list.map((r) => (r.id === id ? { ...r, doneAt: todayISO() } : r)))
     setLastDone(target)
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setLastDone(null), TOAST_MS)
@@ -115,7 +121,7 @@ export function ReminderList() {
       </section>
 
       <BottomBar
-        onAdd={notYet}
+        onAdd={onAdd}
         toast={lastDone ? { message: `${lastDone.title} done`, onUndo: undo } : null}
       />
     </main>

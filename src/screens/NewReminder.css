@@ -1,0 +1,94 @@
+.new-screen {
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top, 0px), 24px) var(--space-16) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-40);
+}
+
+.new-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.new-header__close {
+  display: flex;
+  padding: var(--space-8);
+  border-radius: 30px;
+  background: var(--bg-surface);
+}
+
+.new-header__title {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.new-input {
+  display: flex;
+  align-items: flex-end;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--text-primary);
+}
+
+.new-input__field {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+  /* 17px keeps iOS from zooming into the field */
+  font-size: 17px;
+}
+
+.new-input__field::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+/* Next button: sits on the bottom edge, or right above the keyboard */
+.new-actions {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  padding: var(--space-16) var(--space-16) calc(var(--space-32) + env(safe-area-inset-bottom, 0px));
+  transition: bottom 120ms ease;
+}
+
+.new-next {
+  width: 100%;
+  height: 60px;
+  padding: var(--space-12) var(--space-24);
+  border-radius: 30px;
+  background: var(--border-subtle);
+  color: var(--bg-surface);
+  text-align: center;
+  transition: background 160ms ease;
+}
+
+.new-next--ready {
+  background: var(--text-primary);
+}
+
+.new-next:disabled {
+  cursor: default;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

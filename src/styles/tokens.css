@@ -20,6 +20,7 @@
   --space-16: 16px;
   --space-24: 24px;
   --space-32: 32px;
+  --space-40: 40px;
 
   /* Radius */
   --radius-card: 22px;
@@ -60,5 +61,14 @@
   font-size: 12px;
   line-height: 16px;
   letter-spacing: -0.24px;
+  text-transform: uppercase;
+}
+
+.t-label-bold {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.26px;
   text-transform: uppercase;
 }
