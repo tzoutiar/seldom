@@ -22,16 +22,22 @@ export function ReminderList() {
 
   const monthName = TODAY.toLocaleDateString('en-US', { month: 'long' })
 
+  /*
+    Counter = "this month's plate":
+    everything on the screen (this month + carried over in Earlier)
+    plus what was already finished this month.
+    So "2 of 6 done" means 4 cards are still waiting on the screen.
+  */
   const { thisMonth, earlier, doneCount, totalCount } = useMemo(() => {
-    const open = reminders.filter((r) => !r.done)
+    const open = reminders.filter((r) => !r.doneAt)
     const thisMonth = open.filter((r) => isSameMonth(r.nextDate, TODAY))
     const earlier = open.filter((r) => new Date(r.nextDate) < TODAY && !isSameMonth(r.nextDate, TODAY))
-    const monthAll = reminders.filter((r) => isSameMonth(r.nextDate, TODAY))
+    const doneThisMonth = reminders.filter((r) => r.doneAt && isSameMonth(r.doneAt, TODAY))
     return {
       thisMonth,
       earlier,
-      doneCount: monthAll.filter((r) => r.done).length,
-      totalCount: monthAll.length,
+      doneCount: doneThisMonth.length,
+      totalCount: thisMonth.length + earlier.length + doneThisMonth.length,
     }
   }, [reminders])
 
@@ -40,7 +46,7 @@ export function ReminderList() {
   function complete(id: string) {
     const target = reminders.find((r) => r.id === id)
     if (!target) return
-    setReminders((list) => list.map((r) => (r.id === id ? { ...r, done: true } : r)))
+    setReminders((list) => list.map((r) => (r.id === id ? { ...r, doneAt: TODAY.toISOString().slice(0, 10) } : r)))
     setLastDone(target)
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setLastDone(null), TOAST_MS)

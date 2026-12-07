@@ -26,7 +26,6 @@
 
   /* Fonts */
   --font-serif: 'Piazzolla Variable', 'Piazzolla', Georgia, serif;
-  /* Road UI isn't loaded yet — falls back to the iPhone system font */
   --font-sans: 'Road UI', -apple-system, 'SF Pro Text', system-ui, sans-serif;
 }
 

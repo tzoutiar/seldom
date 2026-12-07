@@ -1,6 +1,14 @@
 @import '@fontsource-variable/piazzolla/opsz.css';
 @import './styles/tokens.css';
 
+@font-face {
+  font-family: 'Road UI';
+  src: url('./assets/fonts/RoadUI-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
