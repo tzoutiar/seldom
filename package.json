@@ -12,7 +12,8 @@
   "dependencies": {
     "@fontsource-variable/piazzolla": "^5.3.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

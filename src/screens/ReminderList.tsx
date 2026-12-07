@@ -26,7 +26,7 @@ type Props = {
 }
 
 /** reminder = the state before the action, so Undo can put it back */
-export type Toast = { kind: 'done' | 'saved' | 'deleted'; reminder: Reminder }
+export type Toast = { kind: 'done' | 'saved' | 'deleted'; reminder: Reminder } | { kind: 'info'; message: string }
 
 export function ReminderList({ reminders, setReminders, onAdd, onOpen, notice }: Props) {
   const [earlierOpen, setEarlierOpen] = useState(true)
@@ -70,7 +70,7 @@ export function ReminderList({ reminders, setReminders, onAdd, onOpen, notice }:
   }
 
   function undo() {
-    if (!toast) return
+    if (!toast || toast.kind === 'info') return
     const { kind, reminder } = toast
     setReminders((list) => {
       if (kind === 'done') return list.map((r) => (r.id === reminder.id ? reminder : r))
@@ -82,7 +82,9 @@ export function ReminderList({ reminders, setReminders, onAdd, onOpen, notice }:
 
   const toastMessage = !toast
     ? ''
-    : toast.kind === 'saved'
+    : toast.kind === 'info'
+      ? toast.message
+      : toast.kind === 'saved'
       ? `Saved for ${formatDate(toast.reminder.nextDate)}`
       : toast.kind === 'deleted'
         ? `${toast.reminder.title} deleted`
@@ -174,7 +176,7 @@ export function ReminderList({ reminders, setReminders, onAdd, onOpen, notice }:
 
       <BottomBar
         onAdd={onAdd}
-        toast={toast ? { message: toastMessage, onUndo: undo } : null}
+        toast={toast ? { message: toastMessage, onUndo: toast.kind === 'info' ? undefined : undo } : null}
       />
     </main>
   )

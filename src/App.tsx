@@ -3,6 +3,8 @@ import { ReminderList, type Toast } from './screens/ReminderList'
 import { NewReminder } from './screens/NewReminder'
 import { ReminderPreview } from './screens/ReminderPreview'
 import { ReminderDetails } from './screens/ReminderDetails'
+import { NotificationsAsk } from './screens/NotificationsAsk'
+import { canAskForNotifications, wasAsked } from './data/notifications'
 import type { SheetValues } from './components/ReminderSheet'
 import { completeReminder, newId, useReminders, type Reminder } from './data/reminders'
 import { predict, repeatLabel, type Prediction } from './data/predictions'
@@ -12,6 +14,7 @@ type Screen =
   | { name: 'new' }
   | { name: 'preview'; title: string; prediction: Prediction }
   | { name: 'details'; id: string }
+  | { name: 'notify'; after: Toast }
 
 export default function App() {
   const [reminders, setReminders] = useReminders()
@@ -38,7 +41,10 @@ export default function App() {
       ...(v.note ? { note: v.note } : {}),
     }
     setReminders((list) => [...list, reminder])
-    toList({ kind: 'saved', reminder })
+    const notice: Toast = { kind: 'saved', reminder }
+    // Ask for notifications once, right after the first reminder
+    if (canAskForNotifications() && !wasAsked()) setScreen({ name: 'notify', after: notice })
+    else toList(notice)
   }
 
   function update(id: string, patch: Partial<Reminder>) {
@@ -71,6 +77,20 @@ export default function App() {
           prediction={screen.prediction}
           onClose={() => toList()}
           onSave={(values) => save(screen.title, screen.prediction, values)}
+        />
+      )}
+
+      {screen.name === 'notify' && (
+        <NotificationsAsk
+          onDone={(result) =>
+            toList(
+              result === 'on'
+                ? { kind: 'info', message: 'Notifications are on' }
+                : result === 'failed'
+                  ? { kind: 'info', message: "Couldn't turn on notifications" }
+                  : screen.after,
+            )
+          }
         />
       )}
 

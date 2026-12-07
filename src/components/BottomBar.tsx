@@ -2,7 +2,7 @@ import plus from '../assets/icons/plus.svg'
 import checkLight from '../assets/icons/check-light.svg'
 import './BottomBar.css'
 
-type Toast = { message: string; onUndo: () => void } | null
+type Toast = { message: string; onUndo?: () => void } | null
 
 type Props = {
   onAdd: () => void
@@ -27,9 +27,11 @@ export function BottomBar({ onAdd, toast }: Props) {
               </span>
               <p className="t-body toast__text">{toast.message}</p>
             </div>
-            <button className="t-label toast__undo" onClick={toast.onUndo}>
-              Undo
-            </button>
+            {toast.onUndo && (
+              <button className="t-label toast__undo" onClick={toast.onUndo}>
+                Undo
+              </button>
+            )}
           </>
         )}
       </div>
