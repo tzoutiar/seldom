@@ -1,12 +1,17 @@
 import { useRef, useState } from 'react'
-import { ReminderList } from './screens/ReminderList'
+import { ReminderList, type Toast } from './screens/ReminderList'
 import { NewReminder } from './screens/NewReminder'
 import { ReminderPreview } from './screens/ReminderPreview'
-import { newId, useReminders } from './data/reminders'
+import { ReminderDetails } from './screens/ReminderDetails'
+import type { SheetValues } from './components/ReminderSheet'
+import { completeReminder, newId, useReminders, type Reminder } from './data/reminders'
 import { predict, repeatLabel, type Prediction } from './data/predictions'
-import type { Details } from './screens/ReminderPreview'
 
-type Screen = { name: 'list'; justSavedId?: string } | { name: 'new' } | { name: 'preview'; title: string; prediction: Prediction }
+type Screen =
+  | { name: 'list'; notice?: Toast }
+  | { name: 'new' }
+  | { name: 'preview'; title: string; prediction: Prediction }
+  | { name: 'details'; id: string }
 
 export default function App() {
   const [reminders, setReminders] = useReminders()
@@ -14,44 +19,84 @@ export default function App() {
   // iOS only opens the keyboard if focus happens during the tap itself
   const keyboardPrimer = useRef<HTMLInputElement>(null)
 
+  const toList = (notice?: Toast) => setScreen({ name: 'list', notice })
+
   function openNew() {
     keyboardPrimer.current?.focus()
     setScreen({ name: 'new' })
   }
 
-  function save(title: string, p: Prediction, d: Details) {
-    const id = newId()
-    setReminders((list) => [
-      ...list,
-      {
-        id,
-        title,
-        image: p.image,
-        area: d.area,
-        repeat: repeatLabel(d.repeatMonths),
-        repeatMonths: d.repeatMonths,
-        nextDate: d.nextDate,
-        ...(d.note ? { note: d.note } : {}),
-      },
-    ])
-    setScreen({ name: 'list', justSavedId: id })
+  function save(title: string, p: Prediction, v: SheetValues) {
+    const reminder: Reminder = {
+      id: newId(),
+      title,
+      image: p.image,
+      area: v.area,
+      repeat: repeatLabel(v.repeatMonths),
+      repeatMonths: v.repeatMonths,
+      nextDate: v.nextDate,
+      ...(v.note ? { note: v.note } : {}),
+    }
+    setReminders((list) => [...list, reminder])
+    toList({ kind: 'saved', reminder })
   }
 
-  const toList = () => setScreen({ name: 'list' })
+  function update(id: string, patch: Partial<Reminder>) {
+    setReminders((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  }
+
+  const current = screen.name === 'details' ? reminders.find((r) => r.id === screen.id) : undefined
 
   return (
     <>
       <input ref={keyboardPrimer} aria-hidden="true" tabIndex={-1} className="keyboard-primer" />
-      {screen.name === 'list' && <ReminderList reminders={reminders} setReminders={setReminders} onAdd={openNew} justSavedId={screen.justSavedId} />}
-      {screen.name === 'new' && (
-        <NewReminder onClose={toList} onNext={(title) => setScreen({ name: 'preview', title, prediction: predict(title) })} />
+
+      {screen.name === 'list' && (
+        <ReminderList
+          reminders={reminders}
+          setReminders={setReminders}
+          onAdd={openNew}
+          onOpen={(id) => setScreen({ name: 'details', id })}
+          notice={screen.notice}
+        />
       )}
+
+      {screen.name === 'new' && (
+        <NewReminder onClose={() => toList()} onNext={(title) => setScreen({ name: 'preview', title, prediction: predict(title) })} />
+      )}
+
       {screen.name === 'preview' && (
         <ReminderPreview
           title={screen.title}
           prediction={screen.prediction}
-          onClose={toList}
-          onSave={(details) => save(screen.title, screen.prediction, details)}
+          onClose={() => toList()}
+          onSave={(values) => save(screen.title, screen.prediction, values)}
+        />
+      )}
+
+      {screen.name === 'details' && current && (
+        <ReminderDetails
+          key={current.id}
+          reminder={current}
+          onChange={(patch) => update(current.id, patch)}
+          onClose={() => {
+            // Drop an empty note when leaving
+            if (current.note !== undefined && !current.note.trim()) update(current.id, { note: undefined })
+            toList()
+          }}
+          onComplete={() => {
+            setReminders((list) => list.map((r) => (r.id === current.id ? completeReminder(r) : r)))
+            toList({ kind: 'done', reminder: current })
+          }}
+          onDuplicate={() => {
+            const copy = { ...current, id: newId(), doneAt: undefined }
+            setReminders((list) => [...list, copy])
+            setScreen({ name: 'details', id: copy.id })
+          }}
+          onDelete={() => {
+            setReminders((list) => list.filter((r) => r.id !== current.id))
+            toList({ kind: 'deleted', reminder: current })
+          }}
         />
       )}
     </>

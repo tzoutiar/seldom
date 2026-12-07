@@ -21,7 +21,7 @@ export type Reminder = {
   note?: string
   /** When the next reminder comes (YYYY-MM-DD) */
   nextDate: string
-  /** When it was marked done (YYYY-MM-DD); undefined = still open */
+  /** Last time it was marked done (YYYY-MM-DD) */
   doneAt?: string
 }
 
@@ -86,4 +86,22 @@ export function addMonths(iso: string, months: number) {
   const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
   d.setDate(Math.min(day, lastDay))
   return todayISO(d)
+}
+
+/** Months between reminders; older saves only kept the label ("Every 3 months") */
+export function monthsOf(r: Reminder) {
+  if (r.repeatMonths) return r.repeatMonths
+  if (/month$/i.test(r.repeat)) return 1
+  if (/^every year$/i.test(r.repeat)) return 12
+  const n = Number(r.repeat.match(/\d+/)?.[0] ?? 12)
+  return /year/i.test(r.repeat) ? n * 12 : n
+}
+
+/** Mark done: remember today, and move the reminder to its next time in the future */
+export function completeReminder(r: Reminder): Reminder {
+  const months = monthsOf(r)
+  const today = todayISO()
+  let next = addMonths(r.nextDate, months)
+  while (next <= today) next = addMonths(next, months)
+  return { ...r, doneAt: today, nextDate: next }
 }

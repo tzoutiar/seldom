@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import chevron from '../assets/icons/chevron-down.svg'
 import earlierDash from '../assets/icons/earlier-dash.svg'
 import avatar from '../assets/images/avatar.png'
-import chatAdd from '../assets/icons/chat-circle-add.svg'
+import plus from '../assets/icons/plus.svg'
 import { ReminderCard } from '../components/ReminderCard'
 import { BottomBar } from '../components/BottomBar'
-import { formatDate, todayISO, type Reminder } from '../data/reminders'
+import { completeReminder, formatDate, todayISO, type Reminder } from '../data/reminders'
 import './ReminderList.css'
 
 const TOAST_MS = 4000
@@ -20,18 +20,17 @@ type Props = {
   reminders: Reminder[]
   setReminders: Dispatch<SetStateAction<Reminder[]>>
   onAdd: () => void
-  /** Id of a reminder that was just saved, to confirm it with a toast */
-  justSavedId?: string
+  onOpen: (id: string) => void
+  /** Something that just happened on another screen, to confirm with a toast */
+  notice?: Toast
 }
 
-type Toast = { kind: 'done' | 'saved'; reminder: Reminder }
+/** reminder = the state before the action, so Undo can put it back */
+export type Toast = { kind: 'done' | 'saved' | 'deleted'; reminder: Reminder }
 
-export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Props) {
+export function ReminderList({ reminders, setReminders, onAdd, onOpen, notice }: Props) {
   const [earlierOpen, setEarlierOpen] = useState(true)
-  const [toast, setToast] = useState<Toast | null>(() => {
-    const saved = reminders.find((r) => r.id === justSavedId)
-    return saved ? { kind: 'saved', reminder: saved } : null
-  })
+  const [toast, setToast] = useState<Toast | null>(notice ?? null)
   const toastTimer = useRef<number | undefined>(undefined)
 
   const monthName = TODAY.toLocaleDateString('en-US', { month: 'long' })
@@ -40,10 +39,11 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
     Counter = "this month's plate":
     everything on the screen (this month + carried over in Earlier)
     plus what was already finished this month.
+    Done reminders move on to their next date, so they leave the screen but still count.
     So "2 of 6 done" means 4 cards are still waiting on the screen.
   */
   const { thisMonth, earlier, doneCount, totalCount } = useMemo(() => {
-    const open = reminders.filter((r) => !r.doneAt).sort((a, b) => a.nextDate.localeCompare(b.nextDate))
+    const open = [...reminders].sort((a, b) => a.nextDate.localeCompare(b.nextDate))
     const thisMonth = open.filter((r) => isSameMonth(r.nextDate, TODAY))
     const earlier = open.filter((r) => r.nextDate < todayISO(TODAY) && !isSameMonth(r.nextDate, TODAY))
     const doneThisMonth = reminders.filter((r) => r.doneAt && isSameMonth(r.doneAt, TODAY))
@@ -65,29 +65,32 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
   function complete(id: string) {
     const target = reminders.find((r) => r.id === id)
     if (!target) return
-    setReminders((list) => list.map((r) => (r.id === id ? { ...r, doneAt: todayISO() } : r)))
+    setReminders((list) => list.map((r) => (r.id === id ? completeReminder(r) : r)))
     setToast({ kind: 'done', reminder: target })
   }
 
   function undo() {
     if (!toast) return
     const { kind, reminder } = toast
-    setReminders((list) =>
-      kind === 'done' ? list.map((r) => (r.id === reminder.id ? reminder : r)) : list.filter((r) => r.id !== reminder.id),
-    )
+    setReminders((list) => {
+      if (kind === 'done') return list.map((r) => (r.id === reminder.id ? reminder : r))
+      if (kind === 'saved') return list.filter((r) => r.id !== reminder.id)
+      return [...list, reminder] // deleted
+    })
     setToast(null)
   }
 
-  const toastMessage =
-    toast?.kind === 'saved'
+  const toastMessage = !toast
+    ? ''
+    : toast.kind === 'saved'
       ? `Saved for ${formatDate(toast.reminder.nextDate)}`
-      : toast
-        ? `${toast.reminder.title} done`
-        : ''
+      : toast.kind === 'deleted'
+        ? `${toast.reminder.title} deleted`
+        : `${toast.reminder.title} done`
 
   // When this month is empty, point to the closest upcoming reminder
   const nextUp = reminders
-    .filter((r) => !r.doneAt && r.nextDate > todayISO(TODAY))
+    .filter((r) => r.nextDate > todayISO(TODAY))
     .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0]
 
   // Not built yet: month picker, reminder modal, profile, new reminder
@@ -118,8 +121,7 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
             <>
               <p className="t-title1 empty__title">Add your first reminder</p>
               <button className="empty__add" aria-label="New reminder" onClick={onAdd}>
-                <span className="fab__glass" aria-hidden="true" />
-                <img src={chatAdd} width={24} height={24} alt="" />
+                <img src={plus} width={27} height={27} alt="" />
               </button>
             </>
           ) : (
@@ -137,7 +139,7 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
         {thisMonth.length > 0 && (
           <div className="card-stack">
             {thisMonth.map((r) => (
-              <ReminderCard key={r.id} reminder={r} onOpen={notYet} onComplete={complete} />
+              <ReminderCard key={r.id} reminder={r} onOpen={onOpen} onComplete={complete} />
             ))}
           </div>
         )}
@@ -162,7 +164,7 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
             {earlierOpen && (
               <div className="card-stack">
                 {earlier.map((r) => (
-                  <ReminderCard key={r.id} reminder={r} onOpen={notYet} onComplete={complete} />
+                  <ReminderCard key={r.id} reminder={r} onOpen={onOpen} onComplete={complete} />
                 ))}
               </div>
             )}

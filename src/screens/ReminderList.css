@@ -116,24 +116,19 @@
 }
 
 .empty__add {
-  position: relative;
-  width: 50px;
-  height: 50px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
+  background: var(--accent-done);
+  box-shadow: 0 8.9px 44.4px rgba(0, 0, 0, 0.12);
+  transition: transform 120ms ease;
 }
 
-.empty__add img {
-  position: relative;
-}
-
-.empty__add .fab__glass::after {
-  background: #f8f8f8;
+.empty__add:active {
+  transform: scale(0.94);
 }
 
 .empty + .list-body {
