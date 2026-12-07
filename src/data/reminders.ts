@@ -34,32 +34,15 @@ export function todayISO(date = new Date()) {
   return `${y}-${m}-${d}`
 }
 
-/** Day N of this month (offset 0) or of a month before/after (offset -1, +1…) */
-function dayOf(monthOffset: number, day: number) {
-  const now = new Date()
-  return todayISO(new Date(now.getFullYear(), now.getMonth() + monthOffset, day))
-}
-
-/** Temporary examples shown on first launch, dated around the current month */
-function sampleReminders(): Reminder[] {
-  return [
-    { id: 's1', title: 'Therapist appointment', image: 'therapist', repeat: 'Every year', nextDate: dayOf(0, 20) },
-    { id: 's2', title: 'Call Maryna', image: 'call', repeat: 'Every month', nextDate: dayOf(0, 24) },
-    { id: 's3', title: 'Repot plants', image: 'therapist', repeat: 'Every year', nextDate: dayOf(-1, 12) },
-    { id: 's4', title: 'New mascara', image: 'mascara', repeat: 'Every 3 months', nextDate: dayOf(-1, 1) },
-    { id: 's5', title: 'Renew car insurance', image: 'call', repeat: 'Every year', nextDate: dayOf(0, 2), doneAt: dayOf(0, 2) },
-    { id: 's6', title: 'Dentist check-up', image: 'therapist', repeat: 'Every 6 months', nextDate: dayOf(0, 3), doneAt: dayOf(0, 4) },
-  ]
-}
-
 function load(): Reminder[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw) as Reminder[]
+    // The early example reminders had ids s1–s6: drop them for good
+    if (raw) return (JSON.parse(raw) as Reminder[]).filter((r) => !/^s\d$/.test(r.id))
   } catch {
-    // storage unavailable or broken: fall back to samples
+    // storage unavailable or broken: start empty
   }
-  return sampleReminders()
+  return []
 }
 
 /** All reminders, saved on this device (browser storage) after every change */

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateActio
 import chevron from '../assets/icons/chevron-down.svg'
 import earlierDash from '../assets/icons/earlier-dash.svg'
 import avatar from '../assets/images/avatar.png'
+import chatAdd from '../assets/icons/chat-circle-add.svg'
 import { ReminderCard } from '../components/ReminderCard'
 import { BottomBar } from '../components/BottomBar'
 import { formatDate, todayISO, type Reminder } from '../data/reminders'
@@ -84,6 +85,11 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
         ? `${toast.reminder.title} done`
         : ''
 
+  // When this month is empty, point to the closest upcoming reminder
+  const nextUp = reminders
+    .filter((r) => !r.doneAt && r.nextDate > todayISO(TODAY))
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate))[0]
+
   // Not built yet: month picker, reminder modal, profile, new reminder
   const notYet = () => {}
 
@@ -95,12 +101,37 @@ export function ReminderList({ reminders, setReminders, onAdd, justSavedId }: Pr
           <img src={chevron} width={24} height={24} alt="" />
         </button>
         <p className="t-body list-header__progress">
-          {doneCount} of {totalCount} done
+          {reminders.length === 0
+            ? 'No reminders yet'
+            : totalCount === 0
+              ? 'Nothing due this month'
+              : `${doneCount} of ${totalCount} done`}
         </p>
         <button className="list-header__avatar" onClick={notYet} aria-label="Profile">
           <img src={avatar} width={42} height={42} alt="" />
         </button>
       </header>
+
+      {totalCount === 0 && (
+        <section className="empty">
+          {reminders.length === 0 ? (
+            <>
+              <p className="t-title1 empty__title">Add your first reminder</p>
+              <button className="empty__add" aria-label="New reminder" onClick={onAdd}>
+                <span className="fab__glass" aria-hidden="true" />
+                <img src={chatAdd} width={24} height={24} alt="" />
+              </button>
+            </>
+          ) : (
+            nextUp && (
+              <>
+                <p className="t-title1 empty__title">Next up: {nextUp.title}</p>
+                <p className="t-body empty__date">{formatDate(nextUp.nextDate)}</p>
+              </>
+            )
+          )}
+        </section>
+      )}
 
       <section className="list-body">
         {thisMonth.length > 0 && (
